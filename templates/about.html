@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}About · Used Car Price Prediction{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>About this project</h1></div></section>
+<section class="section">
+<div class="container"><div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel prose">
+      <h2 class="h4">Used Car Price Prediction System</h2>
+      <p>This project estimates the resale price of a used car from patterns in historical Quikr listings. You provide the car name, company, manufacturing year, kilometers driven and fuel type. A trained Linear Regression model returns an estimated price and an approximate range.</p>
+      <p>The estimate reflects the listings in the dataset only. It does not know about the car's condition, location, owner history, service records, accidents or current market trends, so treat it as a starting point for a conversation, not a valuation.</p>
+      <h3 class="h5 mt-4">How it works</h3>
+      <p>Raw listings are cleaned, car names are shortened to three words, and the model is trained once and saved. The web application loads that saved model a single time and reuses it for every prediction.</p>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h3 class="h5">Technology</h3>
+      <div class="d-flex flex-wrap gap-2 tech">
+        {% for t in ['Python','Flask','Pandas','NumPy','Scikit-learn','HTML','CSS','JavaScript','Bootstrap','Chart.js','Machine Learning'] %}<span>{{ t }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div></div>
+</section>
+{% endblock %}

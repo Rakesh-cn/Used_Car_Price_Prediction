@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Analytics · Used Car Price Prediction{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+  <h1>Analytics dashboard</h1>
+  <p id="outlier-note">Charts are built from the cleaned dataset.</p>
+</div></section>
+<section class="section">
+<div class="container">
+  {% if error %}<div class="alert alert-warning">{{ error }}</div>{% else %}
+  <div id="chart-error" class="alert alert-danger d-none"></div>
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="panel chart-panel tall"><h2>Average price by company</h2><div class="chart-box"><canvas id="chart-avg-company"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="panel chart-panel tall"><h2>Number of cars by company</h2><div class="chart-box"><canvas id="chart-count-company"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="panel chart-panel"><h2>Average price by fuel type</h2><div class="chart-box"><canvas id="chart-fuel"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="panel chart-panel"><h2>Distribution of car prices</h2><div class="chart-box"><canvas id="chart-dist"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="panel chart-panel"><h2>Price vs kilometers driven</h2><div class="chart-box"><canvas id="chart-kms"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="panel chart-panel"><h2>Price vs manufacturing year</h2><div class="chart-box"><canvas id="chart-year"></canvas></div></div></div>
+    <div class="col-12"><div class="panel chart-panel tall"><h2>Top 10 most expensive car models (by average price)</h2><div class="chart-box"><canvas id="chart-top"></canvas></div></div></div>
+  </div>
+  {% endif %}
+</div>
+</section>
+{% endblock %}
+{% block scripts %}{% if not error %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>{% endif %}{% endblock %}

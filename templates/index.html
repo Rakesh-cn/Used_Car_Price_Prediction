@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Used Car Price Prediction{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <h1>Used Car Price Prediction</h1>
+        <p class="hero-sub">Predict the estimated resale value of a used car using Machine Learning</p>
+        <p class="hero-copy">Pick a car, its year, kilometers and fuel type. The model compares them with {% if stats %}{{ stats.total_records }}{% else %}hundreds of{% endif %} real listings and returns an estimated price with an approximate range.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a class="btn btn-plate btn-lg" href="{{ url_for('predict_page') }}"><i class="bi bi-speedometer2"></i> Predict Price</a>
+          <a class="btn btn-outline-light btn-lg" href="{{ url_for('dataset_page') }}"><i class="bi bi-table"></i> Explore Dataset</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="plate-wrap">
+          <div class="plate" aria-label="Sample number plate">
+            <span class="plate-stripe" aria-hidden="true">IND</span>
+            <span class="plate-text">{% if stats %}{{ format_inr(stats.avg_price) }}{% else %}₹ —{% endif %}</span>
+          </div>
+          <p class="plate-caption">Average listed price in the cleaned dataset</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if error %}
+<div class="container mt-4"><div class="alert alert-warning">{{ error }}</div></div>
+{% endif %}
+
+{% if stats %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">The dataset behind the estimates</h2>
+    <div class="row g-3 stat-row">
+      <div class="col-6 col-lg-3"><div class="stat"><strong>{{ stats.total_records }}</strong><span>Cleaned listings</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><strong>{{ stats.companies }}</strong><span>Car companies</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><strong>{{ stats.fuel_types }}</strong><span>Fuel types</span></div></div>
+      <div class="col-6 col-lg-3"><div class="stat"><strong>{{ format_inr(stats.avg_price) }}</strong><span>Average price</span></div></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">How the estimate is made</h2>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="feature"><i class="bi bi-funnel"></i><h3>Cleaned listings</h3><p>Prices, years and kilometers from Quikr listings are cleaned the same way as in the original notebook. Listings with no price are removed.</p></div></div>
+      <div class="col-md-4"><div class="feature"><i class="bi bi-diagram-3"></i><h3>Linear Regression pipeline</h3><p>Car name, company and fuel type are one-hot encoded. Year and kilometers pass through unchanged into a Linear Regression model.</p></div></div>
+      <div class="col-md-4"><div class="feature"><i class="bi bi-clipboard-data"></i><h3>Measured, not promised</h3><p>R², MAE and RMSE are calculated on held-out listings when the model is trained.
+        {% if metrics %}Current R² on the test split: <strong>{{ '%.2f'|format(metrics.r2) }}</strong>.{% endif %}
+        <a href="{{ url_for('model_performance') }}">See the details</a>.</p></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

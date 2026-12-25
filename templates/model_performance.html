@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Model Performance · Used Car Price Prediction{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+  <h1>Model performance</h1>
+  <p>Every number on this page was calculated when the model was trained.</p>
+</div></section>
+<section class="section">
+<div class="container">
+  {% if not metrics %}
+  <div class="alert alert-warning">No metrics found. Please train the model first: <code>python src/train_model.py</code></div>
+  {% else %}
+  <div class="row g-3 stat-row mb-4">
+    <div class="col-6 col-lg-3"><div class="stat"><strong>{{ '%.4f'|format(metrics.r2) }}</strong><span>R² Score (test split)</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat"><strong>{{ format_inr(metrics.mae) }}</strong><span>MAE</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat"><strong>{{ format_inr(metrics.rmse) }}</strong><span>RMSE</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat"><strong>{{ '%.2f'|format(metrics.cv_r2_mean) }} ± {{ '%.2f'|format(metrics.cv_r2_std) }}</strong><span>{{ metrics.cv_folds }}-fold cross-validated R²</span></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel">
+        <h2 class="h5">Deployed model</h2>
+        <table class="table table-sm mb-0">
+          <tr><th>Model</th><td>{{ metrics.model_name }}</td></tr>
+          <tr><th>Training records</th><td>{{ metrics.training_records }}</td></tr>
+          <tr><th>Testing records</th><td>{{ metrics.testing_records }}</td></tr>
+          <tr><th>Test share / random state</th><td>{{ (metrics.test_size * 100)|round|int }}% / {{ metrics.random_state }}</td></tr>
+          <tr><th>Features</th><td>{{ metrics.features|join(', ') }}</td></tr>
+          <tr><th>Trained at (UTC)</th><td>{{ metrics.trained_at }}</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="panel">
+        <h2 class="h5">Model comparison</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-2">
+            <thead><tr><th>Model</th><th class="text-end">R²</th><th class="text-end">MAE</th><th class="text-end">RMSE</th></tr></thead>
+            <tbody>
+            {% for m in metrics.comparison %}
+              <tr {% if m.model == metrics.best_model_by_r2 %}class="table-warning"{% endif %}>
+                <td>{{ m.model }}{% if m.model == metrics.model_name %} <span class="badge text-bg-dark">deployed</span>{% endif %}{% if m.model == metrics.best_model_by_r2 %} <span class="badge text-bg-warning">best R²</span>{% endif %}</td>
+                <td class="text-end">{{ '%.4f'|format(m.r2) }}</td><td class="text-end">{{ format_inr(m.mae) }}</td><td class="text-end">{{ format_inr(m.rmse) }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="small text-muted mb-0">Linear Regression stays deployed because it is the notebook's baseline. All three models use the same preprocessing and the same train/test split.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mt-4">
+    <h2 class="h5">How to read these numbers</h2>
+    <ul class="mb-0 note-list">
+      <li><strong>R² Score</strong> is the share of price variation the model explains on listings it did not see during training. It is not an accuracy percentage.</li>
+      <li><strong>MAE</strong> is the average gap between predicted and listed price. <strong>RMSE</strong> penalises large misses more.</li>
+      <li>The dataset is small and has many car names, so the score changes noticeably with the random split. The cross-validated R² averages five different splits and is the steadier figure.</li>
+      <li>The original notebook searched 1,000 random splits and kept the best one (R² ≈ 0.92). This app uses one fixed split instead, so its score is lower but not cherry-picked.</li>
+    </ul>
+  </div>
+  {% endif %}
+</div>
+</section>
+{% endblock %}

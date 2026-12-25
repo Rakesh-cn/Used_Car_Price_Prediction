@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Predict Price · Used Car Price Prediction{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+  <h1>Predict a used car's price</h1>
+  <p>Choose the car and its details. Selecting a car fills in its company.</p>
+</div></section>
+
+<section class="section">
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="panel">
+        {% if error %}<div class="alert alert-danger" id="server-error" role="alert">{{ error }}</div>{% endif %}
+        {% if options %}
+        <form id="predict-form" method="post" action="{{ url_for('predict_page') }}" novalidate
+              data-min-year="{{ options.min_year }}" data-max-year="{{ options.max_year }}" data-max-kms="{{ options.max_kms }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-3 autocomplete">
+            <label for="name" class="form-label">Car name</label>
+            <input type="text" class="form-control" id="name" name="name" autocomplete="off" required
+                   placeholder="Start typing, e.g. Maruti Suzuki Swift" value="{{ form.get('name', '') }}"
+                   role="combobox" aria-expanded="false" aria-controls="name-list">
+            <ul class="autocomplete-list" id="name-list" role="listbox" hidden></ul>
+            <div class="form-text">{{ options.models|length }} car models from the dataset.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="company" class="form-label">Company</label>
+            <select class="form-select" id="company" name="company" required>
+              <option value="">Select company</option>
+              {% for c in options.companies %}<option value="{{ c }}" {% if form.get('company') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label for="year" class="form-label">Manufacturing year</label>
+              <input type="number" class="form-control" id="year" name="year" required inputmode="numeric"
+                     min="{{ options.min_year }}" max="{{ options.max_year }}" placeholder="{{ options.max_year - 3 }}" value="{{ form.get('year', '') }}">
+              <div class="form-text">{{ options.min_year }} to {{ options.max_year }}</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="kms_driven" class="form-label">Kilometers driven</label>
+              <input type="number" class="form-control" id="kms_driven" name="kms_driven" required inputmode="numeric"
+                     min="0" max="{{ options.max_kms }}" placeholder="45000" value="{{ form.get('kms_driven', '') }}">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="fuel_type" class="form-label">Fuel type</label>
+            <select class="form-select" id="fuel_type" name="fuel_type" required>
+              <option value="">Select fuel type</option>
+              {% for f in options.fuel_types %}<option value="{{ f }}" {% if form.get('fuel_type') == f %}selected{% endif %}>{{ f }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-dark btn-lg w-100" id="submit-btn">
+            <span class="spinner-border spinner-border-sm d-none" id="spinner" aria-hidden="true"></span>
+            <span id="submit-label">Estimate price</span>
+          </button>
+        </form>
+        {% else %}
+        <p class="mb-0">The dataset is not available, so the form cannot be loaded.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div id="form-alert" class="alert d-none" role="alert"></div>
+      <div id="result-panel" class="result-placeholder" aria-live="polite">
+        <i class="bi bi-car-front"></i>
+        <p>Your estimate appears here.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>{% endblock %}

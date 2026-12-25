@@ -1,0 +1,44 @@
+{
+  "model_name": "Linear Regression",
+  "features": [
+    "name",
+    "company",
+    "year",
+    "kms_driven",
+    "fuel_type"
+  ],
+  "target": "Price",
+  "training_records": 652,
+  "testing_records": 163,
+  "total_records": 815,
+  "test_size": 0.2,
+  "random_state": 42,
+  "r2": 0.5731311949541246,
+  "mae": 148116.3283563395,
+  "rmse": 294835.5265516357,
+  "cv_r2_mean": 0.6391993916696659,
+  "cv_r2_std": 0.10068125763091161,
+  "cv_folds": 5,
+  "comparison": [
+    {
+      "model": "Linear Regression",
+      "r2": 0.5731311949541246,
+      "mae": 148116.3283563395,
+      "rmse": 294835.5265516357
+    },
+    {
+      "model": "Random Forest",
+      "r2": 0.5507754345891557,
+      "mae": 121975.647146022,
+      "rmse": 302457.49614896585
+    },
+    {
+      "model": "Gradient Boosting",
+      "r2": 0.5109097221396488,
+      "mae": 155034.53535495177,
+      "rmse": 315592.8235587012
+    }
+  ],
+  "best_model_by_r2": "Linear Regression",
+  "trained_at": "2026-11-25T08:37:10+00:00"
+}

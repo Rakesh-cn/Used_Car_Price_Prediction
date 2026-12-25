@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dataset · Used Car Price Prediction{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div><h1>Dataset explorer</h1><p>The cleaned Quikr listings used to train the model.</p></div>
+  <a class="btn btn-plate" href="{{ url_for('download_dataset') }}"><i class="bi bi-download"></i> Download cleaned CSV</a>
+</div></section>
+<section class="section">
+<div class="container">
+  {% if error %}<div class="alert alert-warning">{{ error }}</div>{% else %}
+  <div class="panel mb-3">
+    <form id="filters" class="row g-3" autocomplete="off">
+      <div class="col-lg-4"><label class="form-label" for="f-search">Search</label>
+        <input class="form-control" id="f-search" placeholder="Name, company, fuel, year"></div>
+      <div class="col-sm-6 col-lg-4"><label class="form-label" for="f-company">Company</label>
+        <select class="form-select" id="f-company"><option value="">All companies</option>
+          {% for c in options.companies %}<option>{{ c }}</option>{% endfor %}</select></div>
+      <div class="col-sm-6 col-lg-4"><label class="form-label" for="f-fuel">Fuel type</label>
+        <select class="form-select" id="f-fuel"><option value="">All fuel types</option>
+          {% for f in options.fuel_types %}<option>{{ f }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-lg-3"><label class="form-label" for="f-year-min">Year from</label>
+        <input type="number" class="form-control" id="f-year-min" placeholder="{{ options.min_year }}"></div>
+      <div class="col-6 col-lg-3"><label class="form-label" for="f-year-max">Year to</label>
+        <input type="number" class="form-control" id="f-year-max" placeholder="{{ options.max_year }}"></div>
+      <div class="col-6 col-lg-3"><label class="form-label" for="f-price-min">Min price (₹)</label>
+        <input type="number" class="form-control" id="f-price-min" min="0" placeholder="0"></div>
+      <div class="col-6 col-lg-3"><label class="form-label" for="f-price-max">Max price (₹)</label>
+        <input type="number" class="form-control" id="f-price-max" min="0" placeholder="No limit"></div>
+      <div class="col-12"><button type="button" class="btn btn-sm btn-outline-dark" id="f-reset">Clear filters</button></div>
+    </form>
+  </div>
+
+  <div class="panel p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="data-table">
+        <thead><tr>
+          <th data-sort="name">Car Name</th><th data-sort="company">Company</th><th data-sort="year">Year</th>
+          <th data-sort="Price" class="text-end">Price</th><th data-sort="kms_driven" class="text-end">Kilometers Driven</th><th data-sort="fuel_type">Fuel Type</th>
+        </tr></thead>
+        <tbody id="data-body"><tr><td colspan="6" class="text-center py-4">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-foot d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span id="summary" class="text-muted small"></span>
+      <div class="d-flex align-items-center gap-2">
+        <select id="per-page" class="form-select form-select-sm" aria-label="Rows per page">
+          <option>15</option><option>30</option><option>50</option><option>100</option></select>
+        <nav aria-label="Pagination"><ul class="pagination pagination-sm mb-0" id="pager"></ul></nav>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+</section>
+{% endblock %}
+{% block scripts %}{% if not error %}<script src="{{ url_for('static', filename='js/dataset.js') }}"></script>{% endif %}{% endblock %}
